@@ -27,6 +27,14 @@ limactl shell --workdir /tmp "$vm" bash -ec '
     } > .env.new
     mv .env.new .env
   fi
-  docker compose up -d --wait --wait-timeout 300
-' < <(sed 's/"3000:3000"/"127.0.0.1:3030:3000"/' docker-compose.yml)
+  cat > docker-compose.override.yml <<YAML
+services:
+  server:
+    ports: !override
+      - "127.0.0.1:3030:3000"
+    healthcheck:
+      start_period: 4m
+YAML
+  docker compose up -d --wait --wait-timeout 420
+' < docker-compose.yml
 echo 'Open http://localhost:3030 to use Twenty.'
